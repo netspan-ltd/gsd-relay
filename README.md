@@ -34,7 +34,7 @@ npx @opengsd/gsd-core@1.21.0 --claude --global
 npx @opengsd/gsd-core@1.21.0 --codex --global
 ```
 
-For Relay, unpack the reviewed versioned directory, compare the complete path/mode/digest manifest with the approved release manifest, and invoke the CLI by absolute path. The same command works from a verified source checkout. Keep the prior verified directory until rollback has been tested. The npm package name is provisional until ownership and publication are confirmed. The verified GitHub release artifacts are the available installation route for v1.0.0.
+For Relay, unpack the reviewed versioned directory, compare the complete path/mode/digest manifest with the approved release manifest, and invoke the CLI by absolute path. The same command works from a verified source checkout. Keep the prior verified directory until rollback has been tested. For a new installation, use npm once the desired version is listed on the registry. Verified GitHub release artifacts are an alternative and remain the installation route for v1.0.0.
 
 ```sh
 RELAY_DIR=/absolute/path/to/verified/gsd-relay
@@ -45,16 +45,16 @@ codex login status
 
 Verify the unpacked artifact against the approved release manifest before using it. See the [operator guide](docs/ROLLOUT.md) for enrollment and recovery.
 
-### npm installation preview
+### Install from npm
 
-These registry examples are for use after the package name is confirmed and v1.0.1 is published.
+Use these commands when the desired version is available on npm. The examples pin v1.0.1 where an exact version is needed.
 
 ```sh
 npm install -g @netspan/gsd-relay
 gsd-relay --help
 
 npm install -g @netspan/gsd-relay@1.0.1
-npx @netspan/gsd-relay@1.0.1 --help
+npx @netspan/gsd-relay --help
 
 npm install -D --save-exact @netspan/gsd-relay@1.0.1
 npm exec -- gsd-relay --help
