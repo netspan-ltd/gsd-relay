@@ -2,9 +2,9 @@
 
 ## Install and verify
 
-Use a separately approved versioned source or runtime directory on Linux, and check the actual path, executable modes and SHA-256 manifest. Use the absolute path to its CLI and keep the previous verified directory. Relay has no npm runtime dependencies and this release does not require a global Relay installation. Install GSD Core 1.21.0 separately in both Claude Code 2.1.358 and Codex CLI 0.177.4. Use your own first-party subscription logins.
+Use a separately approved versioned source or runtime directory on Linux, and check the actual path, executable modes and SHA-256 manifest. Use the absolute path to its CLI and keep the previous verified directory. Relay has no npm runtime dependencies. You may use an approved local npm archive in a disposable prefix. For regular installation, use the exact verified npm version when it is listed on the registry. Use a verified GitHub artifact for versions that are available only from GitHub. Keep the prior verified absolute executable for rollback. Install GSD Core 1.21.0 separately in both Claude Code 2.1.358 and Codex CLI 0.177.4. Use your own first-party subscription logins.
 
-The ordinary workflow stops for inspection at ambiguous state or a failed provider. Automatic quota-driven successor dispatch and watchdog restart are disabled in v1.0.0. The watchdog reports whether there is remaining work; it launches no child. Keep both natural quota exhaustion qualifications open. Private registries, changes to the frozen dependency graph, workstreams, native mid-stage checkpoints and gated quota handover are outside the initial support profile.
+The ordinary workflow stops for inspection at ambiguous state or a failed provider. Automatic quota-driven successor dispatch and watchdog restart are disabled in v1.0.1. The watchdog reports whether there is remaining work; it launches no child. Keep both natural quota exhaustion qualifications open. Private registries, changes to the frozen dependency graph, workstreams, native mid-stage checkpoints and gated quota handover are outside the initial support profile.
 
 ## Foreground review enrollment
 

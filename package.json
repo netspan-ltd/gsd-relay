@@ -1,8 +1,67 @@
 {
-  "name": "gsd-relay",
-  "version": "1.0.0",
-  "private": true,
+  "name": "@netspan/gsd-relay",
+  "version": "1.0.1",
+  "description": "Independent orchestration for GSD Core, Claude Code and OpenAI Codex.",
+  "author": "NETSPAN LTD <dev@netspan.io>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/netspan-ltd/gsd-relay.git"
+  },
+  "homepage": "https://github.com/netspan-ltd/gsd-relay#readme",
+  "bugs": {
+    "url": "https://github.com/netspan-ltd/gsd-relay/issues"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  },
   "bin": {
     "gsd-relay": "bin/gsd-relay.js"
-  }
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "adapters/claude-review.js",
+    "adapters/claude.js",
+    "adapters/codex.js",
+    "bin/gsd-relay.js",
+    "docs/ROLLOUT.md",
+    "exit-diagnostics.js",
+    "gsd.js",
+    "native-milestone.js",
+    "orchestrator-config.js",
+    "orchestrator.js",
+    "orchestrator.json",
+    "process-lifecycle.js",
+    "release-gate.js",
+    "resume-boundary.js",
+    "resume-menu.js",
+    "review-command.js",
+    "review-final.js",
+    "review-integration.js",
+    "review-isolation.js",
+    "review-local-planning.js",
+    "review-nyquist-evidence.js",
+    "review-operator.js",
+    "review-phase-audit.js",
+    "review-prototype.js",
+    "review-response.js",
+    "review-runtime.js",
+    "review-verification.js",
+    "review-wave.js",
+    "runtime-state.js",
+    "selftest.js",
+    "watchdog.js"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "keywords": [
+    "gsd",
+    "orchestration",
+    "claude-code",
+    "codex",
+    "code-review"
+  ]
 }
