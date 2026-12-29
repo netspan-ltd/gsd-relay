@@ -23,9 +23,9 @@ async function help(args, expected) {
 
 test('README installation path matches package metadata and public CLI help', async () => {
   const packageJson = require('../package.json');
-  assert.equal(packageJson.name, 'gsd-relay');
+  assert.equal(packageJson.name, '@netspan/gsd-relay');
   assert.deepEqual(Object.keys(packageJson.dependencies ?? {}), []);
-  assert.match(readme, /Node\.js 18\+/);
+  assert.match(readme, /Node\.js 22\.16\.0 or later/);
   assert.ok(readme.includes('node "$RELAY_DIR/bin/gsd-relay.js" --help'));
   assert.match(readme, /manifest/);
   assert.match(readme, /claude auth status --json/);
