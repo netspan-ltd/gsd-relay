@@ -16,7 +16,7 @@ function assertPackageContract(manifest) {
     'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies',
     'bundledDependencies', 'bundleDependencies', 'scripts',
   ];
-  assert.equal(manifest.version, '1.0.1');
+  assert.equal(manifest.version, '1.0.2');
   assert.equal(manifest.name, '@netspan/gsd-relay');
   assert.notEqual(manifest.private, true);
   assert.equal(manifest.license, 'MIT');
@@ -44,7 +44,7 @@ test('release candidate aligns publishable package metadata, shared pin and oper
   assert.match(readme, /npx @opengsd\/gsd-core@1\.21\.0 --claude --global/);
   assert.match(readme, /npx @opengsd\/gsd-core@1\.21\.0 --codex --global/);
   assert.match(readme, /existing.*\.planning\/ROADMAP\.md/is);
-  assert.ok(readme.includes('node "$RELAY_DIR/bin/gsd-relay.js" init'));
+  assert.ok(readme.includes('gsd-relay init'));
   assert.match(readme, /\| `run` \| Continue/);
   assert.match(readme, /\| `run --once` \|/);
   assert.match(readme, /\| `run --verify-only` \|/);
@@ -93,7 +93,7 @@ const expectedFiles = [
 
 function assertPackInventory(report) {
   assert.equal(report.name, '@netspan/gsd-relay');
-  assert.equal(report.version, '1.0.1');
+  assert.equal(report.version, '1.0.2');
   assert.deepEqual(report.files.map(file => file.path).sort(), [...expectedFiles].sort());
   assert.notEqual(report.files.find(file => file.path === 'bin/gsd-relay.js').mode & 0o111, 0);
 }

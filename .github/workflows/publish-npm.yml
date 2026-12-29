@@ -1,0 +1,49 @@
+name: Stage npm release
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stage-netspan-gsd-relay
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: >-
+      github.repository == 'netspan-ltd/gsd-relay' &&
+      github.repository_id == '1517262752' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.ref_protected &&
+      github.run_attempt == 1
+    environment: npm-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Verify approved release artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NPM_RELEASE_APPROVAL: ${{ vars.NPM_RELEASE_APPROVAL }}
+        run: |
+          test "$(node --version)" = v26.15.1
+          test "$(npm --version)" = 11.21.3
+          python3 scripts/verify-npm-release.py "$RUNNER_TEMP/gsd-relay-approved.tgz"
+          version=$(node -p "require('./package.json').version")
+          result=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/%40netspan%2Fgsd-relay/$version")
+          test "$result" = 404
+      - name: Stage approved archive
+        env:
+          npm_config_fetch_retries: 0
+        run: npm stage publish "$RUNNER_TEMP/gsd-relay-approved.tgz" --access public --tag latest --registry=https://registry.npmjs.org/ --ignore-scripts

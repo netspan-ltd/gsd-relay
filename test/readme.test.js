@@ -26,21 +26,44 @@ test('README installation path matches package metadata and public CLI help', as
   assert.equal(packageJson.name, '@netspan/gsd-relay');
   assert.deepEqual(Object.keys(packageJson.dependencies ?? {}), []);
   assert.match(readme, /Node\.js 22\.16\.0 or later/);
-  assert.ok(readme.includes('node "$RELAY_DIR/bin/gsd-relay.js" --help'));
-  assert.match(readme, /manifest/);
+  assert.ok(readme.includes('gsd-relay --help'));
+  for (const example of [
+    'npm install -g @netspan/gsd-relay',
+    'npm install -g @netspan/gsd-relay@1.0.2',
+    'npx @netspan/gsd-relay --help',
+    'npx @netspan/gsd-relay@1.0.2 --help',
+    'npm install -D --save-exact @netspan/gsd-relay@1.0.2',
+    'npm exec -- gsd-relay --help',
+    'npm install -g "$PWD/netspan-gsd-relay-1.0.2.tgz"',
+    'gsd-relay review preflight /path/to/private/enrollment.json',
+    'gsd-relay review run /path/to/private/enrollment.json',
+    'gsd-relay review resume /path/to/private/enrollment.json',
+    'gsd-relay --version',
+  ]) assert.ok(readme.includes(example), example);
+  const obsolete = /RELAY_DIR|\bnode(?:js)?\s+[^\n]*bin[\\/]gsd-relay\.js|npm publication is pending/i;
+  for (const doc of [readme, fs.readFileSync(path.join(__dirname, '../docs/ROLLOUT.md'), 'utf8')]) {
+    assert.doesNotMatch(doc, obsolete);
+  }
+  for (const example of ['node "$RELAY_DIR/bin/gsd-relay.js" review --help',
+    'node /tmp/relay/bin/gsd-relay.js status', 'npm publication is pending']) assert.match(example, obsolete);
+  assert.match(readme, /SHA256SUMS/);
   assert.match(readme, /claude auth status --json/);
   assert.match(readme, /codex login status/);
   assert.match(readme, new RegExp(`npx @opengsd/gsd-core@${GSD_VERSION} --claude --global`));
   assert.match(readme, new RegExp(`npx @opengsd/gsd-core@${GSD_VERSION} --codex --global`));
   assert.match(readme, /\.planning\/ROADMAP\.md/);
-  assert.ok(readme.includes('node "$RELAY_DIR/bin/gsd-relay.js" init'));
-  assert.ok(readme.includes('node "$RELAY_DIR/bin/gsd-relay.js" run --once'));
+  assert.ok(readme.includes('gsd-relay init'));
+  assert.ok(readme.includes('gsd-relay run --once'));
   assert.doesNotMatch(readme, /npm publish|API key|pay-as-you-go|API fallback/i);
 
   await help([], 'Usage: gsd-relay [--help | --selftest]\n');
   await help(['init', '--help'], 'Usage: gsd-relay init\n');
   await help(['run', '--help'], 'Usage: gsd-relay run [--once | --verify-only] [--detach] [--trust-project]\n');
   await help(['watchdog', '--help'], 'Usage: gsd-relay watchdog\n');
+  await help(['resume', '--help'], 'Usage: gsd-relay resume\n');
+  await help(['status', '--help'], 'Usage: gsd-relay status\n');
+  await help(['review', '--help'],
+    'Usage: gsd-relay review <preflight|run|resume|reconcile-completion> <private-enrollment.json>\n');
 });
 
 function state({ hasContext = true, plans = [], verificationStatus = 'missing', roadmapComplete = false } = {}) {
