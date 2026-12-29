@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "gsd_version": "1.21.0",
+  "runtimes": ["claude", "codex"]
+}
