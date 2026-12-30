@@ -5,16 +5,22 @@
 Use npm for normal installation on Linux. Pin the exact version for controlled deployment and keep it throughout enrollment, execution and recovery.
 
 ```sh
-npm install -g @netspan/gsd-relay@1.0.2
+npm install -g @netspan/gsd-relay@1.0.3
 gsd-relay --version
 gsd-relay --help
 ```
 
-Use that registry command once v1.0.2 is listed on npm. For earlier v1.0.1 packages, inspect the installed version with `npm ls -g --depth=0 @netspan/gsd-relay`. For a GitHub release tarball, verify the archive SHA-256 against the release's checksum file, then use `npm install -g /path/to/netspan-gsd-relay-1.0.2.tgz`. Verify the installed files against the approved deployment provenance where required. Keep the separately approved executable available for rollback. For a specialist deployment from a verified runtime archive, compare its executable mode, path and hashes with the approved manifest and use the versioned absolute executable path.
+Use that registry command once v1.0.3 is listed on npm. For earlier v1.0.1 packages, inspect the installed version with `npm ls -g --depth=0 @netspan/gsd-relay`. For a GitHub release tarball, verify the archive SHA-256 against the release's checksum file, then use `npm install -g /path/to/netspan-gsd-relay-1.0.3.tgz`. Verify the installed files against the approved deployment provenance where required. Keep the separately approved executable available for rollback. For a specialist deployment from a verified runtime archive, compare its executable mode, path and hashes with the approved manifest and use the versioned absolute executable path.
 
 Install GSD Core 1.21.0 separately for Claude Code 2.1.358 and Codex CLI 0.177.4. Use your own first-party subscription logins and verify the effective allowance and billing policy. See the [README](../README.md) for standard project setup, upgrade, uninstall and conflict handling. See [release operations](https://github.com/netspan-ltd/gsd-relay/blob/main/docs/RELEASE.md) for the proposed owner-only staging procedure.
 
 The ordinary workflow stops for inspection at ambiguous state or a failed provider. Automatic quota-driven successor dispatch and watchdog restart are disabled. The watchdog reports whether there is remaining work; it launches no child. Keep both natural quota exhaustion qualifications open. Private registries, changes to the frozen dependency graph, workstreams, native mid-stage checkpoints and gated quota handover are outside the initial support profile.
+
+## Recover a planning stop
+
+Preserve the planning directory and Relay stop record. Use `gsd-relay status` to inspect ownership. Confirm the prior supervisor and provider process have stopped before proceeding. Do not reset the private planning baseline or start another run while ownership or cleanup is uncertain.
+
+Core 1.21.0 needs phase research to create the Nyquist validation strategy. With Nyquist enabled, enable research and check the phase's research and validation files. If an earlier version left plans without validation, preserve those plans and review the native planning recovery before approving any changes. Use `/gsd-plan-phase <phase> --research` in Claude or the corresponding `$gsd-plan-phase <phase> --research` in Codex after the operator approves that planning-only action. Review the resulting plans and same-phase validation strategy before resuming execution. Do not disable Nyquist or create a placeholder to clear the gate. Native planning may revise existing plans. Compare them with the saved copies and preserve completed work.
 
 ## Foreground review enrollment
 

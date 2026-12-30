@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { setImmediate: yieldToSignals } = require('node:timers/promises');
 const { isDeepStrictEqual } = require('node:util');
-const { readGsdState } = require('./gsd.js');
+const { readGsdState, readPlanningPolicy, readPlanningValidation } = require('./gsd.js');
 const { runClaudeStep } = require('./adapters/claude.js');
 const { runCodexStep } = require('./adapters/codex.js');
 const { assertResumeBoundary, readDirtyPaths } = require('./resume-boundary.js');
@@ -119,8 +119,8 @@ function selectNextStep(state, { verifyOnly = false } = {}) {
       phase: phase.id,
       runtime: 'claude',
       command: 'plan-phase',
-      args: `${phase.id} --auto --skip-research`,
-      instructions: 'Finish and commit the plan artifacts, then stop before the native auto_advance step. Never invoke execute-phase.',
+      args: `${phase.id} --auto`,
+      instructions: 'Finish and commit the plan artifacts, then stop before the native auto_advance step. Never invoke execute-phase. If required Nyquist evidence is missing, stop for manual review without disabling or bypassing Nyquist.',
     });
   }
 
@@ -568,6 +568,7 @@ async function runPhaseLoop({
   sourceEnv = process.env,
   readState = readGsdState,
   readHead = readGitHead,
+  planningPolicy = readState === readGsdState ? readPlanningPolicy : null,
   adapters = { claude: runClaudeStep, codex: runCodexStep },
   signal,
   onProgress = () => {},
@@ -722,6 +723,13 @@ async function runPhaseLoop({
         if (boundary) return stop(EXIT_CODES.NEEDS_HUMAN,
           `Resume boundary refused the launch (${boundary.reason}).`, boundary.paths?.length ? 'dirty-paths' : 'safe-resume');
       }
+      const policy = planningPolicy && (step.stage === 'plan' || step.stage === 'execute')
+        ? planningPolicy(repoRoot, step.phase, runtime) : null;
+      const priorValidation = policy?.nyquist ? readPlanningValidation(repoRoot, policy) : null;
+      if (step.stage === 'execute' && priorValidation?.error) {
+        return stop(EXIT_CODES.NEEDS_HUMAN, `Required Nyquist planning evidence is unavailable: ${priorValidation.error}. Review the phase before executing it.`);
+      }
+      if (signal) await yieldToSignals();
       const attempt = Object.freeze({ ...step, repoRoot });
       if (signal?.aborted) return interrupted();
       const progress = { phase: String(attempt.phase), stage: attempt.stage, runtime, startedAt: Date.now() };
@@ -817,6 +825,18 @@ async function runPhaseLoop({
           'Runtime did not complete the stage with verified progress. Inspect the checkout and resume manually.');
       }
 
+      if (step.stage === 'plan' && policy) {
+        const current = planningPolicy(repoRoot, step.phase, runtime);
+        if (!isDeepStrictEqual(policy, current)) {
+          return stop(EXIT_CODES.FAIL_SAFE, 'The effective GSD planning policy or phase scope changed during planning.');
+        }
+        if (current.nyquist) {
+          const validation = readPlanningValidation(repoRoot, current);
+          if (validation.error || validation.digest === priorValidation.digest) {
+            return stop(EXIT_CODES.NEEDS_HUMAN, `Required Nyquist planning evidence was not produced: ${validation.error ?? 'VALIDATION.md was unchanged'}. Review the phase before executing it.`);
+          }
+        }
+      }
       const invalidCommit = readHead === readGitHead && !planningIgnored && !committedPlanningProgress(repoRoot, before, after);
       const novel = planningIgnored ? novelDirtyPaths() : [];
       if (signal) await yieldToSignals();

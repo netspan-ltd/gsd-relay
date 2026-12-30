@@ -222,11 +222,8 @@ async function runClaudeStep({ repoRoot, command, args = '', instructions = '', 
     // Load zero MCP servers for every relay stage (--strict-mcp-config with no --mcp-config).
     // Deliberate trade-off: the teardown hang that blocked the relay for ~an hour was a planner
     // session auto-starting a browser-automation MCP that never exited, and reliability must win
-    // for a hands-free driver — above all on the plan stage, where the hang happened. The relay
-    // already plans with --skip-research (no researcher/doc-fetch MCP), and its Claude planning is
-    // only a failover fallback behind interactive planning, so losing planner doc-fetch MCP (e.g.
-    // context7) is an acceptable cost. It also lets a finished stage exit cleanly -> ADVANCED
-    // rather than being reaped with a signal -> CRASHED. Pairs with the result-drain backstop below.
+    // for a hands-free driver. Native research runs with the permitted tools.
+    // Keep MCP disabled so a completed stage can exit and be reaped safely.
     '--strict-mcp-config',
     '--settings', permissionSettings(env, commands),
     '--append-system-prompt', instructions

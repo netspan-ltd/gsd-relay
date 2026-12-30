@@ -16,7 +16,7 @@ function assertPackageContract(manifest) {
     'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies',
     'bundledDependencies', 'bundleDependencies', 'scripts',
   ];
-  assert.equal(manifest.version, '1.0.2');
+  assert.equal(manifest.version, '1.0.3');
   assert.equal(manifest.name, '@netspan/gsd-relay');
   assert.notEqual(manifest.private, true);
   assert.equal(manifest.license, 'MIT');
@@ -93,7 +93,7 @@ const expectedFiles = [
 
 function assertPackInventory(report) {
   assert.equal(report.name, '@netspan/gsd-relay');
-  assert.equal(report.version, '1.0.2');
+  assert.equal(report.version, '1.0.3');
   assert.deepEqual(report.files.map(file => file.path).sort(), [...expectedFiles].sort());
   assert.notEqual(report.files.find(file => file.path === 'bin/gsd-relay.js').mode & 0o111, 0);
 }
