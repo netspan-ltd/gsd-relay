@@ -257,8 +257,80 @@ function verifiedGsdTools(root, gsdToolsPath) {
   const tools = resolveGsdTools(gsdToolsPath);
   const identity = runQuery(root, tools, ['runtime-identity']);
   expectResponse(identity.packageName === '@opengsd/gsd-core' && identity.version === GSD_VERSION,
-    'runtime-identity', 'unsupported Core for the prototype wave boundary');
+    'runtime-identity', 'unsupported Core for the Relay boundary');
   return tools;
+}
+
+// Read the effective policy from the same pinned Core family used by the child.
+function readPlanningPolicy(root, phase, runtime, { gsdToolsPath } = {}) {
+  const home = runtime === 'claude'
+    ? process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
+    : process.env.CODEX_HOME || path.join(os.homedir(), '.codex');
+  const tools = verifiedGsdTools(root, gsdToolsPath ?? path.resolve(home, 'gsd-core/bin/gsd-tools.cjs'));
+  const configPath = path.join(root, '.planning/config.json');
+  if (fs.lstatSync(configPath, { throwIfNoEntry: false })) {
+    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    expectResponse(config && typeof config === 'object' && !Array.isArray(config),
+      'init.plan-phase', 'expected a project configuration object');
+    for (const object of [config, ...(Object.hasOwn(config, 'workflow') ? [config.workflow] : [])]) {
+      expectResponse(object && typeof object === 'object' && !Array.isArray(object) &&
+        ['research', 'nyquist_validation'].every(key => !Object.hasOwn(object, key) || typeof object[key] === 'boolean'),
+      'init.plan-phase', 'research and nyquist_validation settings must be booleans');
+    }
+  }
+  const data = runQuery(root, tools, ['init.plan-phase', phase]);
+  expectResponse(data.phase_found === true && phaseKey(data.phase_number) === phaseKey(phase) &&
+    typeof data.research_enabled === 'boolean' && typeof data.nyquist_validation_enabled === 'boolean',
+  'init.plan-phase', 'invalid effective research, Nyquist or phase evidence');
+  expectResponse(data.research_enabled || !data.nyquist_validation_enabled, 'init.plan-phase',
+    'Nyquist requires research in Core 1.21.0. Enable workflow.research before running Relay.');
+  return { research: data.research_enabled, nyquist: data.nyquist_validation_enabled,
+    directory: data.phase_dir, paddedPhase: data.padded_phase, phase: phaseKey(phase), tools };
+}
+
+function readPlanningValidation(root, policy) {
+  const { directory, paddedPhase, phase, tools } = policy;
+  const parent = path.join(root, '.planning', 'phases');
+  expectResponse(typeof directory === 'string' && path.dirname(directory) === parent &&
+    fs.realpathSync(directory) === directory && typeof paddedPhase === 'string' &&
+    /^\d+(?:\.\d+)*$/.test(paddedPhase) && phaseKey(paddedPhase) === phase,
+  'planning validation', 'unbound native phase directory');
+  const file = path.join(directory, paddedPhase + '-VALIDATION.md');
+  const research = path.join(directory, paddedPhase + '-RESEARCH.md');
+  const report = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!report) return { digest: null, error: 'missing ' + path.basename(file) };
+  const invalid = (error) => ({ digest: null, error });
+  if (!report.isFile() || report.size === 0 || report.size > 524288) return invalid('malformed VALIDATION.md');
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  let bytes;
+  try {
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.ino !== report.ino || stat.dev !== report.dev) return invalid('VALIDATION.md changed while being opened');
+    bytes = Buffer.alloc(report.size + 1);
+    if (fs.readSync(fd, bytes, 0, bytes.length, 0) !== report.size) return invalid('VALIDATION.md changed while being read');
+    bytes = bytes.subarray(0, report.size);
+  } finally {
+    fs.closeSync(fd);
+  }
+  const text = bytes.toString('utf8');
+  const header = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
+  const map = text.split(/^## Per-Task Verification Map[ \t]*$/m)[1]?.split(/^## /m)[0] ?? '';
+  const rows = map.split(/\r?\n/).map(line => line.trim()).filter(line => line.startsWith('|') && line.endsWith('|'));
+  if (!header || !['phase', 'status', 'nyquist_compliant'].every(key =>
+    header.split(/\r?\n/).filter(line => new RegExp('^' + key + '\\s*:').test(line)).length === 1) ||
+    rows.length < 3 || !/^\|[ |:-]+\|$/.test(rows[1]) || !/[a-z0-9]/i.test(rows[2])) return invalid('malformed VALIDATION.md');
+  const data = runQuery(root, tools, ['frontmatter.get', file], { raw: false });
+  if (phaseKey(String(data.phase)) !== phase) return invalid('VALIDATION.md identifies a different phase');
+  if (!['draft', 'validated'].includes(data.status) ||
+    ![true, false, 'true', 'false'].includes(data.nyquist_compliant)) return invalid('malformed VALIDATION.md');
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  const input = fs.lstatSync(research, { throwIfNoEntry: false });
+  if (!input?.isFile()) return { digest, error: 'missing same-phase research for VALIDATION.md' };
+  if (input.mtimeMs > report.mtimeMs) return { digest, error: 'VALIDATION.md is older than its research' };
+  const current = fs.lstatSync(file);
+  if (current.ino !== report.ino || current.dev !== report.dev || current.size !== report.size ||
+    current.ctimeMs !== report.ctimeMs || current.mtimeMs !== report.mtimeMs) return invalid('VALIDATION.md changed while being verified');
+  return { digest, error: null };
 }
 
 function readPhasePlanIndex(root, phase, { gsdToolsPath } = {}) {
@@ -295,4 +367,4 @@ function captureGsdCompletion(root, phase, observe, { gsdToolsPath } = {}) {
   return runQuery(root, verifiedGsdTools(root, gsdToolsPath), ['phase.complete', phase], { raw: false, observe });
 }
 
-module.exports = { captureGsdCompletion, readGsdWorkflow, queryGsdPhaseAudit, readGsdHooks, readGsdFrontmatter, phaseKey, readGsdState, readPhasePlanIndex, readEvaluationScope, resolveVerificationReport };
+module.exports = { readPlanningPolicy, readPlanningValidation, captureGsdCompletion, readGsdWorkflow, queryGsdPhaseAudit, readGsdHooks, readGsdFrontmatter, phaseKey, readGsdState, readPhasePlanIndex, readEvaluationScope, resolveVerificationReport };

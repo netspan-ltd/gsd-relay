@@ -126,7 +126,7 @@ test('exit 0 with no dispatch when public state has no work', async () => {
 test('selects every normal stage from validated public evidence', () => {
   const plan = selectNextStep(activeState());
   assert.deepEqual({ stage: plan.stage, runtime: plan.runtime, command: plan.command, args: plan.args }, {
-    stage: 'plan', runtime: 'claude', command: 'plan-phase', args: '6 --auto --skip-research',
+    stage: 'plan', runtime: 'claude', command: 'plan-phase', args: '6 --auto',
   });
   assert.match(plan.instructions, /before the native auto_advance step/);
   assert.match(plan.instructions, /Never invoke execute-phase/);

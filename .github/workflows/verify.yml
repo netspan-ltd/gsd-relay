@@ -25,4 +25,4 @@ jobs:
       - name: Run deterministic checks
         shell: bash
         run: |
-          node --test test/{readme,release,release-gate,claude-adapter,codex-adapter,process-lifecycle,claude-review,npm-release}.test.js
+          node --test test/{readme,release,release-gate,claude-adapter,codex-adapter,process-lifecycle,claude-review,npm-release,planning-policy}.test.js

@@ -75,7 +75,7 @@ async function exercisePhaseLoop(runLoop = runPhaseLoop) {
   ];
   const expected = [
     ['claude', 'discuss', null, 'discuss-phase', '1 --auto'],
-    ['claude', 'plan', null, 'plan-phase', '1 --auto --skip-research'],
+    ['claude', 'plan', null, 'plan-phase', '1 --auto'],
     ['codex', 'execute', 1, 'execute-phase', '1 --auto --wave 1 --no-transition'],
     ['claude', 'verify', null, 'execute-phase', '1 --auto --no-transition'],
   ];

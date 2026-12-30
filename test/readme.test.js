@@ -29,12 +29,12 @@ test('README installation path matches package metadata and public CLI help', as
   assert.ok(readme.includes('gsd-relay --help'));
   for (const example of [
     'npm install -g @netspan/gsd-relay',
-    'npm install -g @netspan/gsd-relay@1.0.2',
+    'npm install -g @netspan/gsd-relay@1.0.3',
     'npx @netspan/gsd-relay --help',
-    'npx @netspan/gsd-relay@1.0.2 --help',
-    'npm install -D --save-exact @netspan/gsd-relay@1.0.2',
+    'npx @netspan/gsd-relay@1.0.3 --help',
+    'npm install -D --save-exact @netspan/gsd-relay@1.0.3',
     'npm exec -- gsd-relay --help',
-    'npm install -g "$PWD/netspan-gsd-relay-1.0.2.tgz"',
+    'npm install -g "$PWD/netspan-gsd-relay-1.0.3.tgz"',
     'gsd-relay review preflight /path/to/private/enrollment.json',
     'gsd-relay review run /path/to/private/enrollment.json',
     'gsd-relay review resume /path/to/private/enrollment.json',

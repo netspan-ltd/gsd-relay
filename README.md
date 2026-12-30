@@ -19,18 +19,18 @@ gsd-relay --version
 gsd-relay --help
 ```
 
-The version flag was introduced in v1.0.2. With v1.0.1, use `npm ls -g --depth=0 @netspan/gsd-relay` to check the global installation. Run the v1.0.2 registry examples after that version appears on the [npm versions page](https://www.npmjs.com/package/@netspan/gsd-relay?activeTab=versions).
+The version flag was introduced in v1.0.2. With v1.0.1, use `npm ls -g --depth=0 @netspan/gsd-relay` to check the global installation. Run the v1.0.3 registry examples after that version appears on the [npm versions page](https://www.npmjs.com/package/@netspan/gsd-relay?activeTab=versions).
 
 ```sh
 # Pin a global installation
-npm install -g @netspan/gsd-relay@1.0.2
+npm install -g @netspan/gsd-relay@1.0.3
 
 # Run without a global installation
 npx @netspan/gsd-relay --help
-npx @netspan/gsd-relay@1.0.2 --help
+npx @netspan/gsd-relay@1.0.3 --help
 
 # Install in a project and use its executable
-npm install -D --save-exact @netspan/gsd-relay@1.0.2
+npm install -D --save-exact @netspan/gsd-relay@1.0.3
 npm exec -- gsd-relay --help
 ```
 
@@ -38,8 +38,8 @@ For the [GitHub release](https://github.com/netspan-ltd/gsd-relay/releases) alte
 
 ```sh
 cd /path/to/downloads
-grep -E '^[a-f0-9]{64}  netspan-gsd-relay-1\.0\.2\.tgz$' SHA256SUMS | sha256sum --check &&
-  npm install -g "$PWD/netspan-gsd-relay-1.0.2.tgz"
+grep -E '^[a-f0-9]{64}  netspan-gsd-relay-1\.0\.3\.tgz$' SHA256SUMS | sha256sum --check &&
+  npm install -g "$PWD/netspan-gsd-relay-1.0.3.tgz"
 gsd-relay --version
 gsd-relay --help
 ```
@@ -90,6 +90,8 @@ Ordinary routing uses GSD's effective adaptive model and effort resolution. Clau
 
 Use `gsd-relay run --help` for accepted flags. Only use `--trust-project` after inspecting the checkout. It trusts the project for Codex and can enable project config, instructions and hooks. Review saved Codex trust settings as well.
 
+Planning follows the selected GSD Core's effective `workflow.research` setting. If `workflow.nyquist_validation` is enabled, keep research enabled. Relay stops before execution if the required phase validation strategy is missing, stale or malformed. See the [operator guide](docs/ROLLOUT.md) for recovery.
+
 Ordinary exits include `0` for completion, `2` for invalid arguments, `3` when human attention is required and `5` for a fail-safe stop. Older records may report `4` for quota exhaustion. Automatic quota-driven successor dispatch is disabled.
 
 ## Independent foreground review
@@ -117,7 +119,7 @@ For a foreground terminal run, interrupt with Ctrl-C, then check `gsd-relay stat
 
 ```sh
 npm install -g @netspan/gsd-relay@latest   # Upgrade to the latest published version
-npm install -g @netspan/gsd-relay@1.0.1   # Roll back to the verified prior npm release
+npm install -g @netspan/gsd-relay@1.0.2   # Roll back to the verified prior npm release
 npm uninstall -g @netspan/gsd-relay
 npm uninstall @netspan/gsd-relay          # For a project-local installation
 ```
