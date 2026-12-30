@@ -1,129 +1,151 @@
 # GSD Relay
 
-GSD Relay is an independent orchestration tool developed by NETSPAN LTD for use with [GSD Core](https://github.com/open-gsd/gsd-core). It coordinates Claude Code and OpenAI Codex through their separately installed, subscription-backed CLIs. NETSPAN created the Relay codebase independently, with its own history and no upstream fork ancestry. The project has no official affiliation with or endorsement from Open GSD, Anthropic or OpenAI.
+[![npm](https://img.shields.io/npm/v/@netspan/gsd-relay)](https://www.npmjs.com/package/@netspan/gsd-relay)
+[![GitHub release](https://img.shields.io/github/v/release/netspan-ltd/gsd-relay)](https://github.com/netspan-ltd/gsd-relay/releases)
+[![Verify](https://github.com/netspan-ltd/gsd-relay/actions/workflows/verify.yml/badge.svg)](https://github.com/netspan-ltd/gsd-relay/actions/workflows/verify.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Relay uses GSD's public planning state to select work, preserve progress across interruptions and stop when it cannot verify a safe boundary. Existing GSD projects can adopt it at a clean, eligible point in their current milestone. An opt-in foreground profile binds verification and independent review to the exact source tree and private planning state before promotion.
+GSD Relay coordinates Claude Code and OpenAI Codex in an existing [GSD Core](https://github.com/open-gsd/gsd-core) project. It routes normal GSD steps, stops for inspection when execution is uncertain, and provides a separate foreground workflow for independent implementation review and exact-candidate acceptance.
 
-## Overview
+NETSPAN LTD independently develops GSD Relay for GSD Core. Relay is neither a fork nor an official product of GSD Core, OpenAI or Anthropic. Install the external tools and arrange your own provider subscriptions separately.
 
-Relay assigns planning and verification to Claude and implementation to Codex in the ordinary GSD flow. The eligible foreground review flow adds independent review before accepting the exact provisional source tree and restoring private planning. Safe stops preserve a verified boundary for manual recovery.
+## Installation
 
-## Capabilities and qualification
+Install the latest published version from npm.
 
-| Workflow | Evidence |
-| --- | --- |
-| Ordinary GSD supervision | Live headless commands and a native Codex execute wave were observed at the pinned versions. One writer at a time, state-driven routing, resume checks and quota handling have deterministic coverage. Natural Claude and Codex exhaustion and automatic live handover remain unqualified. |
-| Foreground implementation review | R07 demonstrated one ready autonomous final plan in an installed, isolated private-planning profile, with native Nyquist, security and final verification, independent structured review, source-only promotion, exact planning restoration and idempotent re-entry. |
-| Exact checkout verification | CRG-27 adds an independently accepted offline control validating the provisioned checkout's tracked bytes against committed blobs immediately before the named local check. |
+```sh
+npm install -g @netspan/gsd-relay
+gsd-relay --version
+gsd-relay --help
+```
 
-Automatic quota-driven successor dispatch is disabled in v1.0.1. Relay stops for manual handling at quota exhaustion, ambiguous output or failed execution. Generic HTTP 429 and legacy quota text can help diagnose a stop. Use the supported manual recovery procedure from a verified clean boundary.
+The version flag was introduced in v1.0.2. With v1.0.1, use `npm ls -g --depth=0 @netspan/gsd-relay` to check the global installation. Run the v1.0.2 registry examples after that version appears on the [npm versions page](https://www.npmjs.com/package/@netspan/gsd-relay?activeTab=versions).
 
-The foreground profile supports an approved frozen public dependency graph. Keep dependency changes, private registries, native mid-stage human checkpoints, multi-workstreams, unsupported runtime versions and foreground gated quota handover on a separately approved manual workflow. Use manual `/cr` where available. A manual review does not settle an existing automated enrollment.
+```sh
+# Pin a global installation
+npm install -g @netspan/gsd-relay@1.0.2
 
-## Prerequisites and installation
+# Run without a global installation
+npx @netspan/gsd-relay --help
+npx @netspan/gsd-relay@1.0.2 --help
 
-- An existing standalone Git checkout with a GSD `.planning/ROADMAP.md`. Use a verified phase boundary and commit attributable progress.
-- The npm package requires Node.js 22.16.0 or later. The pinned Linux release verification uses Node 26.15.1. This engine constraint is separate from the foreground runtime qualification. Use the tested Linux environment for the foreground profile. That profile uses Bubblewrap and Linux process/namespace isolation; other operating systems are outside its qualified scope.
-- [GSD Core 1.21.0](https://github.com/open-gsd/gsd-core/releases/tag/v1.21.0) installed for both hosts, Claude Code 2.1.358 and Codex CLI 0.177.4. The separate public-pnpm verification profile uses Node 26.15.1, npm 11.21.3 and native pnpm 12.31.0.
-- Your own supported first-party Claude and ChatGPT/Codex sign-ins. Relay does not include the runtimes, subscription access or account allowance.
+# Install in a project and use its executable
+npm install -D --save-exact @netspan/gsd-relay@1.0.2
+npm exec -- gsd-relay --help
+```
 
-Install Core with its upstream installer when it is missing:
+For the [GitHub release](https://github.com/netspan-ltd/gsd-relay/releases) alternative, download the release's npm tarball and `SHA256SUMS`. Verify the tarball against the entry for that file before installing. The same executable is available through either channel.
+
+```sh
+cd /path/to/downloads
+grep -E '^[a-f0-9]{64}  netspan-gsd-relay-1\.0\.2\.tgz$' SHA256SUMS | sha256sum --check &&
+  npm install -g "$PWD/netspan-gsd-relay-1.0.2.tgz"
+gsd-relay --version
+gsd-relay --help
+```
+
+## Prerequisites
+
+- Node.js 22.16.0 or later is the package engine requirement. Release and packaging checks use Node.js 26.15.1 and npm 11.21.3.
+- The qualified Linux profile uses GSD Core 1.21.0 in both Claude Code 2.1.358 and Codex CLI 0.177.4.
+- Foreground review requires Bubblewrap and the verified isolation configuration. The fixed public-pnpm verification profile additionally uses native pnpm 12.31.0.
+- Both provider CLIs need first-party subscription authentication. Confirm that the effective route uses your subscription and check current allowances and overage settings.
+
+If the GSD Core installations are missing, use the pinned upstream installers.
 
 ```sh
 npx @opengsd/gsd-core@1.21.0 --claude --global
 npx @opengsd/gsd-core@1.21.0 --codex --global
-```
-
-For Relay, unpack the reviewed versioned directory, compare the complete path/mode/digest manifest with the approved release manifest, and invoke the CLI by absolute path. The same command works from a verified source checkout. Keep the prior verified directory until rollback has been tested. For a new installation, use npm once the desired version is listed on the registry. Verified GitHub release artifacts are an alternative and remain the installation route for v1.0.0.
-
-```sh
-RELAY_DIR=/absolute/path/to/verified/gsd-relay
-node "$RELAY_DIR/bin/gsd-relay.js" --help
 claude auth status --json
 codex login status
 ```
 
-Verify the unpacked artifact against the approved release manifest before using it. See the [operator guide](docs/ROLLOUT.md) for enrollment and recovery.
-
-### Install from npm
-
-Use these commands when the desired version is available on npm. The examples pin v1.0.1 where an exact version is needed.
-
-```sh
-npm install -g @netspan/gsd-relay
-gsd-relay --help
-
-npm install -g @netspan/gsd-relay@1.0.1
-npx @netspan/gsd-relay --help
-
-npm install -D --save-exact @netspan/gsd-relay@1.0.1
-npm exec -- gsd-relay --help
-```
-
-For an approved local archive, substitute its verified absolute `.tgz` path for the registry specifier. Upgrade or roll back an npm installation by specifying an exact available version or verified archive. The first npm release has no previous npm version to select. To return to v1.0.0, remove the npm-installed version and select the separately verified v1.0.0 GitHub artifact by absolute path. Use `npm uninstall -g @netspan/gsd-relay` for a global installation, or `npm uninstall @netspan/gsd-relay` from the project that installed it. Preserve the accepted project state and any private review evidence across these operations.
-
 ## Quick start
 
-Start with a GSD-managed Git repository containing `.planning/ROADMAP.md`. Complete GSD project setup first if the project is new. Run these from the target checkout after approving its state and runtime policies. With a verified npm installation, use `gsd-relay` in place of the absolute Node invocation.
+Start in an existing GSD-managed Git project with `.planning/ROADMAP.md`. Set up new projects using GSD Core first. Inspect the project and approve its runtime policy before starting a run.
 
 ```sh
 cd /path/to/project
-node "$RELAY_DIR/bin/gsd-relay.js" status
-node "$RELAY_DIR/bin/gsd-relay.js" init
-node "$RELAY_DIR/bin/gsd-relay.js" run --once
+gsd-relay init
+gsd-relay status
+gsd-relay run --once
 ```
 
-`init` establishes the shared adaptive GSD profile and leaves GSD in charge of project progress. In local-planning mode, use `commit_docs: false` with ignored `.planning/` and `.gsd/`. Start from a known, clean baseline. The ordinary local run uses its recorded seed and flags newly dirty paths rather than trusting arbitrary partial work.
+`init` sets the shared GSD profile to `model_profile: adaptive` and `resolve_model_ids: false` in `.planning/config.json`. It preserves unrelated settings. For private local planning, use `commit_docs: false` and keep `.planning/` and `.gsd/` out of Git. The initial seed for ordinary local execution should come from a clean, understood baseline.
 
-| Command | Behavior |
+Ordinary routing uses GSD's effective adaptive model and effort resolution. Claude handles planning and verification, and Codex handles implementation. Relay reports the resolved model and effort. The foreground workflow binds the runtime, model and effort explicitly in its enrollment. See the [operator guide](docs/ROLLOUT.md) for the qualified profiles.
+
+## Ordinary orchestration
+
+| Command | What it does |
 | --- | --- |
-| `run` | Continue through GSD-selected stages until completion or an explicit stop. |
-| `run --once` | Run one state-selected logical stage, then stop. |
-| `run --verify-only` | Run only an eligible Claude verification stage. |
-| `run --detach` | Start the selected ordinary run in the background. Inspect it with `status`. |
-| `status`, `resume`, `watchdog` | Inspect active/last-exit state, inspect manual recovery options, or check whether ordinary work remains. |
-| `--selftest` | Check the offline loop and both installed runtimes with live headless probes. It may consume provider allowance. |
+| `run` | Continue the GSD phase loop until completion or a stop that needs attention. |
+| `run --once` | Execute one selected native step and stop. |
+| `run --verify-only` | Permit only native verification steps. |
+| `run --detach` | Start ordinary execution in the background. Use `status` to inspect it. |
+| `status` | Show relay ownership and the last recorded exit. |
+| `resume` | Inspect the ordinary recovery menu and available continuation options. |
+| `watchdog` | Report remaining work without restarting execution. |
+| `--selftest` | Check offline handover logic, runtime and subscription preflight, and run headless GSD help on both providers. This can consume provider allowance. |
 
-Ordinary exit codes are `0` for completion, `2` for an invalid argument, `3` when human attention is needed, `4` for older records that report both runtimes exhausted, and `5` for a fail-safe stop. The watchdog is read-only in v1.0.1 and never restarts a quota-stopped run.
+Use `gsd-relay run --help` for accepted flags. Only use `--trust-project` after inspecting the checkout. It trusts the project for Codex and can enable project config, instructions and hooks. Review saved Codex trust settings as well.
 
-Use `run --trust-project` only for an approved checkout when it must load project-local Codex settings. If a verified project uses a local test server, `GSD_RELAY_CODEX_LOOPBACK_PREFLIGHT=1` enables a local bind check. A supported, narrowly scoped named profile can be selected with `GSD_RELAY_CODEX_PERMISSION_PROFILE`. These controls do not certify a project's server or browser behavior.
+Ordinary exits include `0` for completion, `2` for invalid arguments, `3` when human attention is required and `5` for a fail-safe stop. Older records may report `4` for quota exhaustion. Automatic quota-driven successor dispatch is disabled.
 
-## Controlled foreground review
+## Independent foreground review
 
-Prepare a remote-free, standalone enrollment with one eligible autonomous final plan, a trusted operator, explicit criteria, an approved baseline-tracked local verification entry point and the separate public-registry audit. Keep the enrollment and review journal outside source history. From the approved standalone source:
+Use this separate workflow only with an approved private enrollment for one eligible autonomous final plan, with an accepted starting source identity and approved criteria. The [operator guide](docs/ROLLOUT.md) describes the native planning requirements, exact runtime profiles, isolation, named verification operations and separate private evidence storage. Use the same exact pinned executable version for enrollment, execution and recovery.
 
 ```sh
-node "$RELAY_DIR/bin/gsd-relay.js" review --help
-node "$RELAY_DIR/bin/gsd-relay.js" review preflight /path/to/private/enrollment.json
-node "$RELAY_DIR/bin/gsd-relay.js" review run /path/to/private/enrollment.json
-node "$RELAY_DIR/bin/gsd-relay.js" review resume /path/to/private/enrollment.json
+gsd-relay review --help
+gsd-relay review preflight /path/to/private/enrollment.json
+gsd-relay review run /path/to/private/enrollment.json
+gsd-relay review resume /path/to/private/enrollment.json
 ```
 
-Preflight verifies prerequisites without an implementation or review turn. The foreground operator confirms the exact enrollment before dispatch. A tested enrollment specifies the source and accepted target, selected phase and plan, approved source scope, criteria and evidence paths, private journal and continuation location, pinned tools and provider profiles. See the [operator guide](docs/ROLLOUT.md) for the exact schema and compatibility checks. `review resume` reconciles retained evidence and recoverable local restoration. It leaves an ambiguous or incomplete provider claim blocked.
+Preflight checks the enrollment before provider dispatch. Starting a run requires the operator's confirmation. Acceptance requires exact-candidate checks, isolated local verification and a separate trusted public-registry audit, native audits and independent structured review. Promotion is source-only, and the enrolled private planning state is restored. Recovery reconciles retained evidence and leaves ambiguous or unfinished claims blocked.
 
-## Roles, authentication and cost
+## Security and verification
 
-The ordinary route uses GSD's installed adaptive tier maps, with Claude for planning and verification and Codex for execution. Role resolution uses GSD's effective configuration. The foreground command expects an already approved plan. The qualified profile uses Claude Sonnet 4.6 medium planning, Codex Terra medium implementation, and Claude Sonnet 4.6 low for native audits and structured independent review. Preflight binds the approved model, effort and executable; alternate profiles are outside qualification.
+Foreground candidate execution runs without network or credentials. The separate trusted public-registry audit receives dependency inputs as data. OS-enforced registry-only egress has not been demonstrated for the external audit. Relay is a workflow tool with defined isolation boundaries. Review third-party project code before trusting it.
 
-Sign into both providers directly. Relay uses approved first-party routes and keeps API-key and custom-provider billing paths out of its qualified profile. Check available quota and provider billing settings before use. A CLI process can consume subscription allowance and may have provider-controlled internal behavior. Relay cannot guarantee costs or unrestricted execution. The operator controls account-side overage settings and stops work when billing or authentication is uncertain.
+Clean-checkout CI runs with public source and declared build inputs. Private acceptance-time provenance separately binds the actual candidate and consumed artifacts to their approval. Keep private planning, receipts and transcripts outside the source and the distribution payload.
 
-## Evidence, stopping and rollback
+## Recovery, upgrade and rollback
 
-The foreground verifier binds a provisional commit, actual tracked bytes and immutable private planning to checks, receipts and review. The local candidate check runs without network or credentials after frozen provisioning, with bounded scratch. The separately trusted public registry audit uses data-only inputs and a pinned toolchain. Registry-only OS egress is not a demonstrated guarantee.
+For a foreground terminal run, interrupt with Ctrl-C, then check `gsd-relay status` and confirm the previous runtime has stopped before attempting continuation. Use the ordinary recovery menu for ordinary runs and `review resume` for an enrolled foreground run. Preserve accepted source and private planning if recovery reports an ambiguous boundary. Use manual recovery or independent `/cr` where the project exceeds the qualified profile.
 
-The independent reviewer receives the approved evidence and has no executable tools or MCP in the qualified mode. Human approval, the audit chain, exact-candidate checks and successful independent review remain separate gates. Missing, stale or conflicting evidence blocks promotion. Relay uses local execution ownership and durable claims to prevent duplicate launches on re-entry. The foreground profile is a bounded isolation design, not a general-purpose sandbox.
+```sh
+npm install -g @netspan/gsd-relay@latest   # Upgrade to the latest published version
+npm install -g @netspan/gsd-relay@1.0.1   # Roll back to the verified prior npm release
+npm uninstall -g @netspan/gsd-relay
+npm uninstall @netspan/gsd-relay          # For a project-local installation
+```
 
-Clean-checkout CI needs the checked-out source and declared build inputs. Establish private acceptance-time provenance before approval, installation or promotion where required, and verify the consumed artifacts against it. Keep planning snapshots, journals and transcripts out of Git and distribution.
+Keep separately qualified installations intact and invoke them using their approved paths when required. If npm reports `EEXIST`, identify the active executable and prefix before changing anything.
 
-Use Ctrl+C in the owning foreground terminal. For detached ordinary execution, identify the supervisor PID in `status` before sending it SIGTERM. Verify that the previous runtime and its descendants are gone before any continuation. Set `GSD_RELAY_STAGE_TIMEOUT_MS` to a positive integer up to 2147483647 where a bounded ordinary dispatch is required. `resume` presents read-only recovery choices based on the saved exit and current GSD state. For foreground review, preserve the enrollment and reconcile pending claims and promotion with the same pinned controller. Roll back by selecting the prior verified executable at a consistent accepted boundary. Preserve accepted Git state and private evidence. Use the manual workflow if any boundary cannot be verified.
+```sh
+command -v gsd-relay
+ls -l "$(command -v gsd-relay)"
+npm prefix -g
+npm ls -g --depth=0
+```
 
-## Licence and upstream relationship
+A development link can point outside the registry package installation. If you own the link and identified the linked package, unlink that specific package in its original npm prefix. Otherwise choose a clean prefix or a separate NVM Node installation. NVM normally keeps global packages separate by Node version. Avoid forcing npm to overwrite an unknown or qualified executable.
 
-Copyright © 2026 NETSPAN LTD. See the [MIT License](LICENSE) for the terms covering NETSPAN-owned Relay source, tests and documentation. Open GSD Core, Claude Code, Codex and the other external toolchains keep their own licences and terms. GSD Relay integrates with their public interfaces and ships separately.
+## Support matrix
 
+| Status | Scope |
+| --- | --- |
+| Live-qualified | Normal subscription-backed execution through both providers. The enrolled R07 profile demonstrated native audits, independent review, source-only promotion, private planning restoration and idempotent re-entry. |
+| Offline-verified | Exact checkout-byte verification and deterministic classification, process-cleanup and recovery safeguards. Main-push CI and the proposed staging workflow have separate acceptance checks. |
+| Disabled | Automatic quota-driven handover and watchdog restart. |
+| Deferred or unsupported | Authentic exhaustion qualification, gated successor dispatch, native mid-stage checkpoints, workstreams, private registries, dependency graph changes in the foreground profile and unqualified toolchain versions. |
 
-## Project links
+## Development, reporting and licence
 
-Use [GitHub releases](https://github.com/netspan-ltd/gsd-relay/releases) for published versions and verified artifacts. Report reproducible issues through [GitHub Issues](https://github.com/netspan-ltd/gsd-relay/issues) with runtime versions and a sanitised reproduction. Report security issues through [private vulnerability reporting](https://github.com/netspan-ltd/gsd-relay/security/advisories/new). Keep credentials, transcripts and private planning out of public issues and pull requests.
+Run the deterministic suite with `node --test` under the pinned Node.js version. Public CI runs a focused subset. Release acceptance also uses the complete suite, real isolation tests, artifact verification and independent review.
 
-For contributions, branch from public main, run the deterministic checks, and open a pull request with the tested scope. The Linux PR check uses fixtures for CLI help, metadata, packaging, lifecycle and provider adapters. Complete real-isolation regressions, acceptance provenance and independent review remain separate release requirements.
+Report usage defects through [GitHub Issues](https://github.com/netspan-ltd/gsd-relay/issues). Use [private vulnerability reporting](https://github.com/netspan-ltd/gsd-relay/security/advisories/new) for security findings and keep provider transcripts and private planning out of public reports.
+
+GSD Relay is MIT-licensed. Copyright (c) 2026 NETSPAN LTD. See [LICENSE](LICENSE). GSD Core and the provider runtimes remain separately supplied under their own terms.

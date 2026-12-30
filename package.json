@@ -1,6 +1,6 @@
 {
   "name": "@netspan/gsd-relay",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Independent orchestration for GSD Core, Claude Code and OpenAI Codex.",
   "author": "NETSPAN LTD <dev@netspan.io>",
   "license": "MIT",

@@ -299,7 +299,7 @@ test('init retains deterministic help and unsupported input behavior', (t) => {
   const root = fixture(t);
   const help = runRelay(root, '--help');
   assert.equal(help.status, 0);
-  assert.equal(help.stdout, 'Usage: gsd-relay [--help | --selftest]');
+  assert.ok(help.stdout.includes('Usage: gsd-relay <command> [options]'));
 
   const initHelp = runRelay(root, 'init', '--help');
   assert.equal(initHelp.status, 0);

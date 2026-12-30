@@ -2,9 +2,19 @@
 
 ## Install and verify
 
-Use a separately approved versioned source or runtime directory on Linux, and check the actual path, executable modes and SHA-256 manifest. Use the absolute path to its CLI and keep the previous verified directory. Relay has no npm runtime dependencies. You may use an approved local npm archive in a disposable prefix. For regular installation, use the exact verified npm version when it is listed on the registry. Use a verified GitHub artifact for versions that are available only from GitHub. Keep the prior verified absolute executable for rollback. Install GSD Core 1.21.0 separately in both Claude Code 2.1.358 and Codex CLI 0.177.4. Use your own first-party subscription logins.
+Use npm for normal installation on Linux. Pin the exact version for controlled deployment and keep it throughout enrollment, execution and recovery.
 
-The ordinary workflow stops for inspection at ambiguous state or a failed provider. Automatic quota-driven successor dispatch and watchdog restart are disabled in v1.0.1. The watchdog reports whether there is remaining work; it launches no child. Keep both natural quota exhaustion qualifications open. Private registries, changes to the frozen dependency graph, workstreams, native mid-stage checkpoints and gated quota handover are outside the initial support profile.
+```sh
+npm install -g @netspan/gsd-relay@1.0.2
+gsd-relay --version
+gsd-relay --help
+```
+
+Use that registry command once v1.0.2 is listed on npm. For earlier v1.0.1 packages, inspect the installed version with `npm ls -g --depth=0 @netspan/gsd-relay`. For a GitHub release tarball, verify the archive SHA-256 against the release's checksum file, then use `npm install -g /path/to/netspan-gsd-relay-1.0.2.tgz`. Verify the installed files against the approved deployment provenance where required. Keep the separately approved executable available for rollback. For a specialist deployment from a verified runtime archive, compare its executable mode, path and hashes with the approved manifest and use the versioned absolute executable path.
+
+Install GSD Core 1.21.0 separately for Claude Code 2.1.358 and Codex CLI 0.177.4. Use your own first-party subscription logins and verify the effective allowance and billing policy. See the [README](../README.md) for standard project setup, upgrade, uninstall and conflict handling. See [release operations](https://github.com/netspan-ltd/gsd-relay/blob/main/docs/RELEASE.md) for the proposed owner-only staging procedure.
+
+The ordinary workflow stops for inspection at ambiguous state or a failed provider. Automatic quota-driven successor dispatch and watchdog restart are disabled. The watchdog reports whether there is remaining work; it launches no child. Keep both natural quota exhaustion qualifications open. Private registries, changes to the frozen dependency graph, workstreams, native mid-stage checkpoints and gated quota handover are outside the initial support profile.
 
 ## Foreground review enrollment
 
@@ -71,9 +81,9 @@ For the foreground review profile, Nyquist and security each allow 12 native tur
 From the standalone source:
 
 ```bash
-node /approved/relay/bin/gsd-relay.js review preflight /private/review-journal/enrollment.json
-node /approved/relay/bin/gsd-relay.js review run /private/review-journal/enrollment.json
-node /approved/relay/bin/gsd-relay.js review resume /private/review-journal/enrollment.json
+gsd-relay review preflight /private/review-journal/enrollment.json
+gsd-relay review run /private/review-journal/enrollment.json
+gsd-relay review resume /private/review-journal/enrollment.json
 ```
 
 `preflight` performs readiness, authentication and allowance checks without a model turn. `run` requires the foreground owner. `resume` validates retained evidence and finishes a recoverable review or planning restoration without redispatching. An incomplete provider, audit or check claim blocks for reconciliation. It does not grant another attempt. Unsupported workflows use manual `/cr` from a separately approved workflow.

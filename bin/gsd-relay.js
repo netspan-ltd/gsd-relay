@@ -23,11 +23,37 @@ const parserConfig = {
   options: {
     help: { type: 'boolean', short: 'h' },
     selftest: { type: 'boolean' },
+    version: { type: 'boolean' },
     ...Object.fromEntries(runOptions.map((option) => [option, { type: 'boolean' }])),
   },
   strict: true,
   allowPositionals: true,
 };
+
+const rootHelp = `GSD Relay — Claude and Codex orchestration for GSD Core
+
+Usage: gsd-relay <command> [options]
+       gsd-relay --help | --version | --selftest
+
+Commands:
+  init       Initialise GSD project configuration
+  status     Show relay ownership and the last recorded exit
+  run        Run ordinary GSD orchestration
+  resume     Inspect the ordinary recovery menu and continuation options
+  watchdog   Report remaining work without restarting execution
+  review     Operate the qualified foreground gate with a private enrollment
+
+Options:
+  -h, --help       Show this help
+  --version        Show the installed package version
+  --selftest       Check the local handover logic and installed runtimes.
+                   Probes subscriptions and launches headless GSD help on
+                   Claude and Codex, which can consume provider allowance.
+
+Run gsd-relay <command> --help for command-specific usage.
+Only use run --trust-project in a reviewed checkout. It trusts the checkout
+for Codex and can enable project configuration, instructions and hooks.
+`;
 
 function reject(stderr, kind, value) {
   stderr.write(`Unsupported ${kind}: ${JSON.stringify(value)}\n`);
@@ -200,6 +226,9 @@ async function main(args = process.argv.slice(2), {
   }
 
   const [command, extra] = positionals;
+  if (values.version && (command !== undefined || values.help || values.selftest)) {
+    return reject(stderr, 'option', '--version');
+  }
   if (command !== undefined && values.selftest) return reject(stderr, 'option', '--selftest');
   if (command !== 'run') {
     const runFlag = tokens.find((token) => token.kind === 'option' && runOptions.includes(token.name));
@@ -207,7 +236,9 @@ async function main(args = process.argv.slice(2), {
   }
   if (command === undefined) {
     if (values.selftest && !values.help) return selfTest({ stdout, stderr, env });
-    stdout.write('Usage: gsd-relay [--help | --selftest]\n');
+    if (values.version) stdout.write(`${require('../package.json').version}\n`);
+    else if (values.help) stdout.write(rootHelp);
+    else stdout.write('Usage: gsd-relay [--help | --selftest]\n');
     return 0;
   }
   if (command === 'review') {
